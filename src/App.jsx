@@ -1,22 +1,14 @@
+import { Link, Routes, Route } from "react-router-dom"
 import "./App.css"
-import pins from "./data/pins";
 import PinCard from "./components/PinCard"
+import pins from "./data/pins"
+import Explore from "./pages/Explore"
 
-function App() {
+function Home() {
+  const previewPins = pins.slice(0, 4)
+
   return (
-    <div className="app">
-      <header className="navbar">
-        <div className="logo">cutentrest</div>
-
-        <nav>
-          <a href="#">Home</a>
-          <a href="#">Explore</a>
-          <a href="#">Categories</a>
-        </nav>
-
-        <button className="upload-button">＋ Upload</button>
-      </header>
-
+    <>
       <main className="hero">
         <p className="eyebrow">A little corner for cute things</p>
 
@@ -31,36 +23,51 @@ function App() {
           everything else that makes you say, "that's so cute."
         </p>
 
-        <button className="explore-button">
+        <Link to="/explore" className="explore-button">
           Explore Cutentrest →
-        </button>
+        </Link>
       </main>
 
       <section className="discover">
         <div className="section-heading">
-          <p className="eyebrow">Explore the cute side</p>
+          <p className="eyebrow">A little preview</p>
 
-          <h2>Find something you'll love.</h2>
-        </div>
-
-        <div className="category-bar">
-          <button className="active">All</button>
-          <button>Nails</button>
-          <button>Outfits</button>
-          <button>Hair</button>
-          <button>Beauty</button>
-          <button>Decor</button>
-          <button>Accessories</button>
+          <h2>Some cute things.</h2>
         </div>
 
         <div className="cute-grid">
-          {pins.map((pin) => (
+          {previewPins.map((pin) => (
             <PinCard key={pin.id} pin={pin} />
           ))}
         </div>
       </section>
+    </>
+  )
+}
+
+function App() {
+  return (
+    <div className="app">
+      <header className="navbar">
+        <Link to="/" className="logo">
+          cutentrest
+        </Link>
+
+        <nav>
+          <Link to="/">Home</Link>
+          <Link to="/explore">Explore</Link>
+          <Link to="/explore">Categories</Link>
+        </nav>
+
+        <button className="upload-button">＋ Upload</button>
+      </header>
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/explore" element={<Explore />} />
+      </Routes>
     </div>
   )
 }
 
-export default App;
+export default App

@@ -200,6 +200,35 @@ nav a:hover {
   font-size: 13px;
   color: #a17f87;
 }
+/* Search */
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 280px;
+  padding: 11px 16px;
+  background: #f5eeeb;
+  border-radius: 25px;
+}
+
+.search-box span {
+  font-size: 20px;
+  color: #8c7479;
+}
+
+.search-box input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #4a383d;
+}
+
+.search-box input::placeholder {
+  color: #a99499;
+}
 
 
 
