@@ -1,9 +1,8 @@
 import { useState } from "react"
-import pins from "../data/pins"
 import PinCard from "../components/PinCard"
 import "./Explore.css"
 
-function Explore() {
+function Explore({ pins }) {
   const [selectedCategory, setSelectedCategory] = useState("All")
   const [searchTerm, setSearchTerm] = useState("")
 
@@ -71,7 +70,7 @@ function Explore() {
           ))
         ) : (
           <div className="no-results">
-            <h2>Nothing cute found yet. 🎀</h2>
+            <h2>Nothing cute found yet. </h2>
             <p>Try another search or category.</p>
           </div>
         )}
