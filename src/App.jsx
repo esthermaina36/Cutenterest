@@ -1,5 +1,6 @@
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { supabase } from "./lib/supabase"
 import { Link, Routes, Route } from "react-router-dom"
 import "./App.css"
 import PinCard from "./components/PinCard"
@@ -55,7 +56,44 @@ function App() {
   const [imageFile, setImageFile] = useState(null)
   const [imagePreview, setImagePreview] = useState("")
 
-  function handleUpload(event) {
+
+useEffect(() => {
+  async function fetchPins() {
+    const { data, error } = await supabase
+      .from("pins")
+      .select("*")
+      .order("created_at", { ascending: false })
+
+    if (error) {
+      console.error("Error fetching pins:", error.message)
+      return
+    }
+
+    if (data.length === 0) {
+      console.log("Supabase is connected, but no pins have been saved yet.")
+      setPins(pinsData)
+      return
+    }
+
+    const formattedPins = data.map((pin) => ({
+      id: pin.id,
+      title: pin.title,
+      category: pin.category,
+      image: pin.image_url,
+    }))
+
+    setPins(formattedPins)
+
+    console.log("Pins successfully loaded from Supabase! 🎀")
+    console.log(formattedPins)
+  }
+
+  fetchPins()
+}, [])
+
+
+
+  async function handleUpload(event) {
     event.preventDefault()
 
     if (!imageFile || !title.trim()) {
@@ -63,30 +101,66 @@ function App() {
       return
     }
 
-    const reader = new FileReader()
+    try {
 
-    reader.onload = () => {
+      const fileName = `${Date.now()}-${imageFile.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`
+
+
+      const { error: uploadError } = await supabase.storage
+        .from("images")
+        .upload(fileName, imageFile)
+
+      if (uploadError) {
+        throw uploadError
+      }
+
+
+      const { data: publicUrlData } = supabase.storage
+        .from("images")
+        .getPublicUrl(fileName)
+
+      const imageUrl = publicUrlData.publicUrl
+
+
+      const { data, error: insertError } = await supabase
+        .from("pins")
+        .insert([
+          {
+            title: title.trim(),
+            category: category,
+            image_url: imageUrl,
+          },
+        ])
+        .select()
+        .single()
+
+      if (insertError) {
+        throw insertError
+      }
+
       const newPin = {
-        id: Date.now(),
-        title: title.trim(),
-        category: category,
-        image: reader.result,
+        id: data.id,
+        title: data.title,
+        category: data.category,
+        image: data.image_url,
       }
 
       setPins((currentPins) => [newPin, ...currentPins])
+
 
       setTitle("")
       setCategory("Hair")
       setImageFile(null)
       setImagePreview("")
       setShowUpload(false)
-      
 
       alert("Your cute inspiration has been uploaded!")
+    } catch (error) {
+      console.error("Upload failed:", error.message)
+      alert(`Upload failed: ${error.message}`)
     }
-
-    reader.readAsDataURL(imageFile)
   }
+
 
   return (
     <div className="app">
@@ -170,7 +244,7 @@ function App() {
   className="submit-upload"
   disabled={!imageFile || !title.trim()}
 >
-  Confirm & Upload 
+  Confirm & Upload
 </button>
           </form>
         </div>
