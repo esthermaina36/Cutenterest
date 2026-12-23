@@ -276,8 +276,20 @@ nav a:hover {
   border: 1px solid #ead3e1;
   border-radius: 12px;
   background: white;
+  color: #493344;
   font-family: inherit;
+  font-size: 14px;
   outline: none;
+}
+
+.upload-form input::placeholder {
+  color: #a99499;
+  opacity: 1;
+}
+
+.upload-form select option {
+  color: #493344;
+  background: white;
 }
 
 .upload-form input:focus,
