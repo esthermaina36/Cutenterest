@@ -6,6 +6,7 @@ import "./App.css"
 import PinCard from "./components/PinCard"
 import pinsData from "./data/pins"
 import Explore from "./pages/Explore"
+import Auth from "./pages/Auth"
 
 function Home({ pins }) {
   const previewPins = pins.slice(0, 4)
@@ -50,6 +51,8 @@ function Home({ pins }) {
 function App() {
   const [pins, setPins] = useState(pinsData)
   const [showUpload, setShowUpload] = useState(false)
+  const [user, setUser] = useState(null)
+const [authLoading, setAuthLoading] = useState(true)
 
   const [title, setTitle] = useState("")
   const [category, setCategory] = useState("Hair")
@@ -91,10 +94,52 @@ useEffect(() => {
   fetchPins()
 }, [])
 
+useEffect(() => {
+  let mounted = true
 
+  async function getUserSession() {
+    const { data, error } = await supabase.auth.getSession()
+
+    if (error) {
+      console.error("Error retrieving session:", error.message)
+    }
+
+    if (mounted) {
+      setUser(data.session?.user ?? null)
+      setAuthLoading(false)
+    }
+  }
+
+  getUserSession()
+
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((_event, session) => {
+    setUser(session?.user ?? null)
+    setAuthLoading(false)
+  })
+
+  return () => {
+    mounted = false
+    subscription.unsubscribe()
+  }
+}, [])
+async function handleLogout() {
+  const { error } = await supabase.auth.signOut()
+
+  if (error) {
+    alert(`Logout failed: ${error.message}`)
+  } else {
+    setShowUpload(false)
+  }
+}
 
   async function handleUpload(event) {
     event.preventDefault()
+    if (!user) {
+  alert("Please log in to upload inspiration.")
+  return
+}
 
     if (!imageFile || !title.trim()) {
       alert("Please add a title and choose a photo.")
@@ -165,23 +210,44 @@ useEffect(() => {
   return (
     <div className="app">
       <header className="navbar">
-        <Link to="/" className="logo">
-          cutentrest
+  <Link to="/" className="logo">
+    cutentrest
+  </Link>
+
+  <nav>
+    <Link to="/">Home</Link>
+    <Link to="/explore">Explore</Link>
+    <Link to="/explore">Categories</Link>
+  </nav>
+
+  {!authLoading && (
+    <div className="nav-actions">
+      {user ? (
+        <>
+          <span className="user-email">{user.email}</span>
+
+          <button
+            className="logout-button"
+            onClick={handleLogout}
+          >
+            Log out
+          </button>
+
+          <button
+            className="upload-button"
+            onClick={() => setShowUpload(true)}
+          >
+            Upload
+          </button>
+        </>
+      ) : (
+        <Link to="/auth" className="auth-nav-button">
+          Log in / Sign up
         </Link>
-
-        <nav>
-          <Link to="/">Home</Link>
-          <Link to="/explore">Explore</Link>
-          <Link to="/explore">Categories</Link>
-        </nav>
-
-        <button
-          className="upload-button"
-          onClick={() => setShowUpload(true)}
-        >
-           Upload
-        </button>
-      </header>
+      )}
+    </div>
+  )}
+</header>
 
       {showUpload && (
         <div className="upload-overlay">
@@ -250,10 +316,11 @@ useEffect(() => {
         </div>
       )}
 
-      <Routes>
-        <Route path="/" element={<Home pins={pins} />} />
-        <Route path="/explore" element={<Explore pins={pins} />} />
-      </Routes>
+     <Routes>
+  <Route path="/" element={<Home pins={pins} />} />
+  <Route path="/explore" element={<Explore pins={pins} />} />
+  <Route path="/auth" element={<Auth />} />
+</Routes>
     </div>
   )
 }

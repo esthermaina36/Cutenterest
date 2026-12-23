@@ -13,8 +13,6 @@ body {
   min-height: 100vh;
 }
 
-/* Navigation */
-
 .navbar {
   height: 80px;
   padding: 0 60px;
@@ -56,8 +54,6 @@ nav a:hover {
   font-size: 14px;
   cursor: pointer;
 }
-
-/* Hero */
 
 .hero {
   min-height: calc(100vh - 80px);
@@ -113,7 +109,6 @@ nav a:hover {
 .explore-button:hover {
   background: #c98291;
 }
-/* Discovery section */
 
 .discover {
   padding: 100px 60px;
@@ -342,6 +337,33 @@ nav a:hover {
 
 .submit-upload:enabled {
   cursor: pointer;
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.user-email {
+  color: #806f72;
+  font-size: 13px;
+}
+
+.auth-nav-button,
+.logout-button {
+  border: 1px solid #3f3033;
+  background: transparent;
+  color: #3f3033;
+  padding: 11px 18px;
+  border-radius: 25px;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.auth-nav-button:hover,
+.logout-button:hover {
+  background: #f1e3df;
 }
 
 
